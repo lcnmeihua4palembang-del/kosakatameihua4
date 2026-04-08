@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="id" translate="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="google" content="notranslate">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>🌸 Belajar Mandarin | Game Kosakata Interaktif</title>
+    <!-- canvas-confetti library -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f9f3e6 0%, #ffe6d5 100%);
+            font-family: 'Segoe UI', 'Comic Neue', 'Comic Sans MS', 'Chalkboard SE', cursive, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        #game-container {
+            max-width: 600px;
+            width: 100%;
+            background: #fffbf0;
+            border-radius: 72px 72px 56px 56px;
+            box-shadow: 0 25px 40px rgba(0, 0, 0, 0.2), inset 0 1px 4px rgba(255, 255, 200, 0.8);
+            border: 3px solid #ffcd94;
+            overflow: hidden;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        /* START SCREEN */
+        #start-screen {
+            padding: 40px 24px 50px;
+            text-align: center;
+            background: #fffbf0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 28px;
+        }
+
+        .start-logo {
+            font-size: 4rem;
+            background: #ffe6c7;
+            display: inline-block;
+            padding: 15px 25px;
+            border-radius: 100px;
+            box-shadow: 0 12px 0 #ffbc7a;
+        }
+
+        .start-title {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #b45f1b;
+            background: #fff0dd;
+            padding: 8px 20px;
+            border-radius: 60px;
+            display: inline-block;
+        }
+
+        .input-group {
+            width: 100%;
+            max-width: 280px;
+            margin: 10px auto;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 14px 20px;
+            font-size: 1.1rem;
+            border: 3px solid #ffcd94;
+            border-radius: 60px;
+            background: white;
+            font-family: inherit;
+            text-align: center;
+            outline: none;
+            transition: 0.2s;
+            font-weight: bold;
+            color: #5d3a1a;
+        }
+
+        .input-group input:focus {
+            border-color: #ff9f4a;
+            box-shadow: 0 0 0 3px rgba(255, 159, 74, 0.3);
+        }
+
+        .start-btn {
+            background: linear-gradient(95deg, #ffb347, #ff8c1a);
+            border: none;
+            padding: 14px 32px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            border-radius: 60px;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 8px 0 #b45f1b;
+            transition: 0.07s linear;
+            width: fit-content;
+            font-family: inherit;
+        }
+
+        .start-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 4px 0 #b45f1b;
+        }
+
+        /* Quiz card (game area) */
+        #quiz-card {
+            padding: 20px 22px 32px;
+            display: none;
+        }
+
+        h1 {
+            font-size: 1.25rem;
+            background: linear-gradient(98deg, #ffd89b, #ffb677);
+            color: #4a2e1f;
+            padding: 12px 10px;
+            border-radius: 60px;
+            text-align: center;
+            margin-bottom: 18px;
+            box-shadow: 0 5px 0 #e09d42;
+            letter-spacing: 1px;
+            font-weight: bold;
+            border: 1px solid #ffe3b5;
+        }
+
+        .level-badge {
+            background: #6a1b9a;
+            background: linear-gradient(95deg, #8e24aa, #6a1b9a);
+            color: #fff6e5;
+            border-radius: 40px;
+            padding: 8px 18px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            display: inline-block;
+            box-shadow: 0 4px 0 #4a148c;
+        }
+
+        .stats-panel {
+            display: flex;
+            justify-content: space-between;
+            background: #fff3e0;
+            padding: 10px 18px;
+            border-radius: 60px;
+            margin: 14px 0;
+            font-weight: bold;
+            border: 1px solid #ffd966;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .stat {
+            background: #ffffffcc;
+            backdrop-filter: blur(4px);
+            padding: 5px 14px;
+            border-radius: 50px;
+            color: #b45f1b;
+            font-weight: 800;
+        }
+
+        #timer-container {
+            width: 100%;
+            height: 20px;
+            background: #ffe0b5;
+            border-radius: 30px;
+            margin: 12px 0 12px;
+            border: 2px solid #ffb347;
+            overflow: hidden;
+        }
+
+        #timer-bar {
+            width: 100%;
+            height: 100%;
+            background: #ff9800;
+            border-radius: 30px;
+            transition: width 0.08s linear;
+            background: linear-gradient(90deg, #ffc107, #ff8c00);
+        }
+
+        .word-card {
+            background: #fff6ea;
+            border-radius: 56px;
+            border: 3px solid #ffbc6e;
+            margin: 20px 0 25px;
+            padding: 25px 12px;
+            box-shadow: 0 15px 0 #ffddb0;
+            text-align: center;
+        }
+
+        .pinyin-area {
+            font-size: 1.8rem;
+            font-family: 'Segoe UI', 'Noto Sans', system-ui, sans-serif;
+            font-weight: 600;
+            letter-spacing: 1px;
+            color: #e67e22;
+            background: #fff0dd;
+            display: inline-block;
+            padding: 8px 24px;
+            border-radius: 60px;
+            margin-bottom: 12px;
+            box-shadow: inset 0 0 0 2px #ffe1b3, 0 4px 8px rgba(0,0,0,0.05);
+        }
+
+        .hanzi-area {
+            font-family: 'SimSun', 'SimHei', 'Microsoft YaHei', 'Noto Sans CJK SC', serif;
+            font-size: 72px;
+            font-weight: 800;
+            color: #2c3e2f;
+            line-height: 1.2;
+            text-shadow: 3px 3px 0 #f5e2c0;
+            letter-spacing: 6px;
+            word-break: break-word;
+        }
+
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-top: 12px;
+        }
+
+        .opt-btn {
+            background: #fffaf2;
+            border: 2.5px solid #a3d9a5;
+            border-radius: 60px;
+            padding: 13px 18px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            transition: all 0.18s ease;
+            color: #2c6e2f;
+            text-align: left;
+            backdrop-filter: blur(2px);
+            box-shadow: 0 5px 0 #cfe9cf;
+        }
+
+        .opt-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #cfe9cf;
+        }
+
+        .abc-icon {
+            background: linear-gradient(145deg, #ffb347, #ff8c1a);
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-right: 18px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.2);
+        }
+
+        .progress-info {
+            background: #d9f0ec;
+            border-radius: 32px;
+            padding: 12px 18px;
+            margin: 24px 0 10px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            color: #00695c;
+            border-left: 5px solid #26a69a;
+        }
+
+        .music-control {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 8px;
+        }
+        .music-btn {
+            background: #ffcf9a;
+            border: none;
+            border-radius: 50px;
+            padding: 6px 14px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            color: #784e2e;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .music-btn:hover {
+            background: #ffbc70;
+            transform: scale(0.98);
+        }
+
+        #player-name-display {
+            background: #ffd966;
+            border-radius: 30px;
+            padding: 4px 12px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: #5d3a1a;
+        }
+
+        @media (max-width: 550px) {
+            .hanzi-area { font-size: 52px; letter-spacing: 2px; }
+            .pinyin-area { font-size: 1.3rem; }
+            .opt-btn { padding: 10px 12px; font-size: 0.85rem; }
+            .abc-icon { width: 30px; height: 30px; font-size: 0.9rem; margin-right: 12px; }
+            .start-title { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body oncontextmenu="return false;">
+<div id="game-container">
+    <!-- START SCREEN (input nama) -->
+    <div id="start-screen">
+        <div class="start-logo">🌸📖</div>
+        <div class="start-title">Petualangan Kosakata</div>
+        <div class="input-group">
+            <input type="text" id="player-name-input" placeholder="Masukkan namamu..." maxlength="20" autocomplete="off">
+        </div>
+        <button id="start-game-btn" class="start-btn">🚀 Mulai Bermain</button>
+        <div style="font-size:0.8rem; color:#b45f1b;">✨ 10 level seru + musik penyemangat ✨</div>
+    </div>
+
+    <!-- GAME UTAMA (awal tersembunyi) -->
+    <div id="quiz-card">
+        <div class="music-control">
+            <button id="bgmButton" class="music-btn">🎵 Putar Musik Latar 🎶</button>
+        </div>
+        <h1>🌸 挑战词汇 • by lcnpalembang-08994477998<br><span style="font-size:0.8rem;">Level 1 → 10 | kosakata meihua 4</span></h1>
+        <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px;">
+            <div class="level-badge" id="level-display">LEVEL 1 / 10</div>
+            <div class="stat" id="total-score">🏆 SKOR: 0</div>
+            <div id="player-name-display" class="stat">👤 </div>
+        </div>
+
+        <div class="stats-panel">
+            <span>📖 Level: <span id="level-progress">0</span> / <span id="level-total">0</span></span>
+            <span>⏱️ Sisa: <span id="timer-text">10</span> detik</span>
+        </div>
+
+        <div id="timer-container">
+            <div id="timer-bar"></div>
+        </div>
+
+        <div class="word-card">
+            <div class="pinyin-area" id="pinyin-display">---</div>
+            <div class="hanzi-area" id="hanzi-display">---</div>
+        </div>
+
+        <div class="options-grid" id="options-area"></div>
+
+        <div class="progress-info">
+            <span>✨ Pilih arti yang tepat</span>
+            <span>⚠️ Salah / habis waktu → ulang level</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ======================== KOSAKATA BARU (LENGKAP) ========================
+    const RAW_VOCAB = [
+        { h: "件", p: "jiàn", m: "kata penggolong(baju)" }, { h: "太", p: "tài", m: "terlalu" }, { h: "合适", p: "héshì", m: "cocok" }, { h: "想", p: "xiǎng", m: "berpikir, ingin" },
+        { h: "买", p: "mǎi", m: "membeli" }, { h: "试", p: "shì", m: "mencoba" }, { h: "裤子", p: "kùzi", m: "celana" }, { h: "裙子", p: "qún zǐ", m: "rok" },
+        { h: "怎么样", p: "zěnmeyàng", m: "bagaimana" }, { h: "好看", p: "hǎokàn", m: "bagus" }, { h: "漂亮", p: "piàoliang", m: "cantik, indah, bagus" },
+        { h: "双", p: "shuāng", m: "pasang (kata penggolong)" }, { h: "鞋", p: "xié", m: "sepatu" }, { h: "忙", p: "máng", m: "sibuk" }, { h: "能", p: "néng", m: "dapat, mampu" },
+        { h: "教", p: "jiào", m: "mengajar" }, { h: "课", p: "kè", m: "pelajaran" }, { h: "难", p: "nán", m: "susah" }, { h: "还", p: "hái", m: "masih" },
+        { h: "懂", p: "dǒng", m: "mengerti" }, { h: "现在", p: "xiànzài", m: "sekarang" }, { h: "喂", p: "wèi", m: "halo (telp)" }, { h: "生病", p: "shēngbìng", m: "sakit" },
+        { h: "马上", p: "mǎshàng", m: "segera" }, { h: "帮助", p: "bāngzhù", m: "membantu" }, { h: "别人", p: "biérén", m: "orang lain" }, { h: "把", p: "bǎ", m: "kata perangkai" },
+        { h: "但是", p: "dànshì", m: "tetapi" }, { h: "足球", p: "zúqiú", m: "sepak bola, bola sepak" }, { h: "踢足球", p: "tī zúqiú", m: "main sepak bola" },
+        { h: "电影", p: "diànyǐng", m: "film" }, { h: "感冒", p: "gǎnmào", m: "masuk angin" }, { h: "电视", p: "diànshì", m: "televisi" },
+         { h: "外面", p: "wàimiàn", m: "luar, sebelah luar" }, { h: "在", p: "zài", m: "sedang, di" },
+        { h: "风", p: "fēng", m: "angin" }, { h: "刮风", p: "guāfēng", m: "berangin" }, { h: "别", p: "bié", m: "jangan" }, { h: "开", p: "kāi", m: "buka, membuka" },
+        { h: "不要", p: "búyào", m: "jangan" }, { h: "大声", p: "dàshēng", m: "suara keras" }, { h: "东西", p: "dōngxi", m: "barang, benda, sesuatu" },
+        { h: "出去", p: "chūqù", m: "keluar" }, { h: "丢", p: "diū", m: "hilang" }, { h: "着急", p: "zháojí", m: "gelisah, cemas, kuatir" }, { h: "找", p: "zhǎo", m: "mencari" },
+        { h: "同学", p: "tóngxué", m: "teman sekolah" }, { h: "块", p: "kuài", m: "kata penggolong (seiris/sepotong,RMB)" }, { h: "蛋糕", p: "dàngāo", m: "kue bolu, tart" }, { h: "放", p: "fàng", m: "meletakkan" },
+        { h: "时候", p: "shíhou", m: "waktu" }, { h: "对", p: "duì", m: "benar,terhadap" }, { h: "少", p: "shǎo", m: "sedikit, kurang" }, { h: "拿", p: "ná", m: "mengambil" },
+        { h: "根", p: "gēn", m: "kata penggolong" }, { h: "所以", p: "suǒyǐ", m: "maka, oleh karena itu" }, { h: "一定", p: "yídìng", m: "pasti" }, { h: "走", p: "zǒu", m: "berjalan" },
+        { h: "到", p: "dào", m: "sampai, tiba, ke" }, { h: "巴厘岛", p: "bā lí dǎo", m: "Pulau Bali" }, { h: "旅游", p: "lǚyóu", m: "wisata, tur" }, { h: "最", p: "zuì", m: "paling" },
+        { h: "可以", p: "kěyǐ", m: "boleh, bisa" }, { h: "慢", p: "màn", m: "perlahan, lambat" }, { h: "快", p: "kuài", m: "cepat" }, { h: "汽车", p: "qìchē", m: "mobil" },
+        { h: "远", p: "yuǎn", m: "jauh" }, { h: "累", p: "lèi", m: "lelah" }, { h: "火车", p: "huǒchē", m: "kereta api" }, { h: "应该", p: "yīnggāi", m: "harus, seharusnya" },
+        { h: "转", p: "zhuǎn", m: "mengubah, beralih" }, { h: "渡轮", p: "dùlún", m: "kapal feri" }, { h: "飞机", p: "fēijī", m: "pesawat terbang" }, { h: "同意", p: "tóngyì", m: "setuju" },
+        { h: "合唱", p: "héchàng", m: "paduan suara" }, { h: "团", p: "tuán", m: "kelompok" }, { h: "比赛", p: "bǐsài", m: "perlombaan" }, { h: "开始", p: "kāishǐ", m: "mulai" },
+        { h: "第", p: "dì", m: "ke….( urutan ）" }, { h: "出场", p: "chūchǎng", m: "tampil" }, { h: "年级", p: "niánjí", m: "kelas, tingkat" }, { h: "参加", p: "cānjiā", m: "ikut serta" },
+        { h: "男", p: "nán", m: "laki-laki" }, { h: "女", p: "nǚ", m: "perempuan" }, { h: "上台", p: "shàngtái", m: "naik ke panggung" }, { h: "得", p: "de", m: "dengan ( partikel )" },
+        { h: "希望", p: "xīwàng", m: "berharap, harapan" }, { h: "赢", p: "yíng", m: "menang" }, { h: "借", p: "jiè", m: "meminjam" }, { h: "电脑", p: "diànnǎo", m: "komputer" },
+        { h: "汉语", p: "hànyǔ", m: "bahasa Mandarin" }, { h: "过", p: "guò", m: "lewat/pernah" }, { h: "分钟", p: "fēnzhōng", m: "menit" }, { h: "完", p: "wán", m: "selesai, habis" },
+        { h: "小时", p: "xiǎoshí", m: "jam" }, { h: "休息", p: "xiūxi", m: "istirahat" }, { h: "用", p: "yòng", m: "menggunakan" }, { h: "时间", p: "shíjiān", m: "waktu" },
+        { h: "每", p: "měi", m: "setiap" }, { h: "次", p: "cì", m: "kali ( kata penggolong )" }, { h: "过", p: "guò", m: "pernah" }, { h: "北京", p: "Běijīng", m: "Beijing" },
+        { h: "烤鸭", p: "kǎoyā", m: "bebek panggang" }, { h: "听说", p: "tīngshuō", m: "kata orang, konon, mendengar" }, { h: "见", p: "jiàn", m: "bertemu, melihat" },
+        { h: "外星人", p: "wài xīng rén", m: "manusia planet, alien" }, { h: "长", p: "zháng", m: "tumbuh, tampang" }, { h: "一样", p: "yíyàng", m: "sama" },
+        { h: "当", p: "dāng", m: "ketika" }, { h: "聊天儿", p: "liáotiānr", m: "mengobrol" }, { h: "突然", p: "tūrán", m: "tiba-tiba" }, { h: "张开", p: "zhāngkāi", m: "membuka" },
+        { h: "做梦", p: "zuòmèng", m: "bermimpi" }, { h: "住", p: "zhù", m: "tinggal" }, { h: "火车站", p: "huǒchēzhàn", m: "stasiun kereta api" }, { h: "接", p: "jiē", m: "menjemput" },
+        { h: "前面", p: "qián miàn", m: "(di) depan" }, { h: "周围", p: "zhōuwéi", m: "sekeliing, sekitar" }, { h: "左边", p: "zuǒ biān", m: "(sebelah) kiri" },
+        { h: "果汁", p: "guǒzhī", m: "jus buah" }, { h: "店", p: "diàn", m: "toko" }, { h: "右边", p: "yòu biān", m: "(sebelah) kanan" }, { h: "后面", p: "hòu miàn", m: "(di) belakang" },
+        { h: "咖啡厅", p: "kāfēi tīng", m: "kafe" }
+    ];
+
+    const uniqueVocabMap = new Map();
+    for (let v of RAW_VOCAB) if (!uniqueVocabMap.has(v.h)) uniqueVocabMap.set(v.h, v);
+    const MASTER_VOCAB = Array.from(uniqueVocabMap.values());
+    const TOTAL_VOCAB = MASTER_VOCAB.length;
+
+    function shuffleArray(arr) { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; }
+    const LEVEL_COUNT = 10;
+    let levelsVocab = [];
+    let currentLevel = 0, currentLevelWords = [], currentWordIndex = 0, levelScore = 0, totalAccumulatedScore = 0;
+    let timerInterval = null, timeLeft = 10, canAnswer = true;
+    let playerName = "";
+    let audioCtx = null, isMusicPlaying = false, musicInterval = null;
+
+    // DOM elements game
+    const levelDisplaySpan = document.getElementById("level-display");
+    const levelProgressSpan = document.getElementById("level-progress");
+    const levelTotalSpan = document.getElementById("level-total");
+    const totalScoreSpan = document.getElementById("total-score");
+    const timerTextSpan = document.getElementById("timer-text");
+    const timerBarDiv = document.getElementById("timer-bar");
+    const pinyinDisplay = document.getElementById("pinyin-display");
+    const hanziDisplay = document.getElementById("hanzi-display");
+    const optionsDiv = document.getElementById("options-area");
+    const playerNameSpan = document.getElementById("player-name-display");
+
+    function updateStatsUI() {
+        levelDisplaySpan.innerText = `LEVEL ${currentLevel+1} / ${LEVEL_COUNT}`;
+        levelProgressSpan.innerText = `${levelScore}`;
+        levelTotalSpan.innerText = `${currentLevelWords.length}`;
+        totalScoreSpan.innerText = `🏆 SKOR: ${totalAccumulatedScore + levelScore}`;
+    }
+
+    function generateOptions(correctMeaning, currentHanzi) {
+        let otherMeanings = MASTER_VOCAB.filter(v => v.h !== currentHanzi).map(v => v.m);
+        let distinct = [...new Set(otherMeanings)];
+        let shuffledDist = shuffleArray([...distinct]);
+        let distractors = [];
+        for (let i = 0; i < shuffledDist.length && distractors.length < 4; i++) if (shuffledDist[i] !== correctMeaning) distractors.push(shuffledDist[i]);
+        while(distractors.length < 4) distractors.push("???");
+        let choices = [correctMeaning, ...distractors.slice(0,4)];
+        return shuffleArray(choices);
+    }
+
+    function resetTimer() {
+        if(timerInterval) clearInterval(timerInterval);
+        timeLeft = 10;
+        updateTimerUI();
+        timerInterval = setInterval(() => {
+            if(!canAnswer) return;
+            timeLeft -= 0.1;
+            updateTimerUI();
+            if(timeLeft <= 0) {
+                clearInterval(timerInterval);
+                if(canAnswer) { canAnswer = false; alert("⏰ WAKTU HABIS! Ulang level."); resetCurrentLevel(); }
+            }
+        },100);
+    }
+    function updateTimerUI() {
+        let display = Math.ceil(timeLeft);
+        if(display<0) display=0;
+        timerTextSpan.innerText = display;
+        let percent = (timeLeft/10)*100;
+        if(percent<0) percent=0;
+        timerBarDiv.style.width = `${percent}%`;
+        timerBarDiv.style.background = percent<30 ? "#f44336" : (percent<60 ? "#ffb74d" : "#66bb6a");
+    }
+    function fireVictoryFireworks() {
+        canvasConfetti({ particleCount: 220, spread: 110, origin: { y: 0.6 }, startVelocity: 28 });
+        setTimeout(()=>canvasConfetti({ particleCount:160, spread:140, origin:{y:0.7,x:0.2} }),150);
+        setTimeout(()=>canvasConfetti({ particleCount:160, spread:140, origin:{y:0.7,x:0.8} }),150);
+    }
+    function renderQuestion() {
+        if(!canAnswer || currentWordIndex >= currentLevelWords.length) return;
+        let vocab = currentLevelWords[currentWordIndex];
+        pinyinDisplay.innerText = vocab.p;
+        hanziDisplay.innerText = vocab.h;
+        let options = generateOptions(vocab.m, vocab.h);
+        let letters = ["A","B","C","D","E"];
+        optionsDiv.innerHTML = "";
+        options.forEach((opt, idx) => {
+            let btn = document.createElement("button");
+            btn.className = "opt-btn";
+            btn.innerHTML = `<span class="abc-icon">${letters[idx]}</span> ${opt}`;
+            btn.onclick = () => handleAnswer(opt === vocab.m);
+            optionsDiv.appendChild(btn);
+        });
+        resetTimer();
+    }
+    function handleAnswer(isCorrect) {
+        if(!canAnswer) return;
+        if(isCorrect) {
+            levelScore++; updateStatsUI(); currentWordIndex++;
+            if(currentWordIndex >= currentLevelWords.length) {
+                clearInterval(timerInterval);
+                totalAccumulatedScore += levelScore;
+                if(currentLevel+1 >= LEVEL_COUNT) {
+                    alert(`🎉 SELAMAT ${playerName}! Kamu menaklukkan 10 LEVEL! 🎉\nSkor Akhir: ${totalAccumulatedScore} / ${TOTAL_VOCAB}`);
+                    fireVictoryFireworks();
+                    setTimeout(() => showStartScreenAfterFinish(), 3000);
+                    return;
+                } else {
+                    alert(`✨ Bagus ${playerName}! Level ${currentLevel+1} selesai! Lanjut ke Level ${currentLevel+2} ✨`);
+                    currentLevel++;
+                    loadLevel(currentLevel);
+                }
+            } else renderQuestion();
+        } else {
+            clearInterval(timerInterval);
+            canAnswer = false;
+            alert(`❌ Jawaban salah, ${playerName}! Mulai ulang level ini.`);
+            resetCurrentLevel();
+        }
+    }
+    function resetCurrentLevel() {
+        levelScore = 0; currentWordIndex = 0;
+        currentLevelWords = shuffleArray([...levelsVocab[currentLevel]]);
+        canAnswer = true; updateStatsUI(); renderQuestion();
+    }
+    function loadLevel(levelIdx) {
+        currentLevel = levelIdx;
+        currentLevelWords = shuffleArray([...levelsVocab[currentLevel]]);
+        levelScore = 0; currentWordIndex = 0; canAnswer = true;
+        updateStatsUI();
+        if(timerInterval) clearInterval(timerInterval);
+        renderQuestion();
+    }
+    function initGameData() {
+        let shuffledAll = shuffleArray([...MASTER_VOCAB]);
+        let newLevels = [];
+        let base = Math.floor(TOTAL_VOCAB / LEVEL_COUNT);
+        let rem = TOTAL_VOCAB % LEVEL_COUNT;
+        let idx = 0;
+        for(let i=0;i<LEVEL_COUNT;i++){
+            let sz = base + (rem>0?1:0);
+            if(rem>0) rem--;
+            newLevels.push(shuffleArray([...shuffledAll.slice(idx, idx+sz)]));
+            idx+=sz;
+        }
+        levelsVocab = newLevels;
+        currentLevel = 0; totalAccumulatedScore = 0; levelScore=0; currentWordIndex=0; canAnswer=true;
+        if(timerInterval) clearInterval(timerInterval);
+    }
+    function startGameAfterName() {
+        initGameData();
+        loadLevel(0);
+        document.getElementById("start-screen").style.display = "none";
+        document.getElementById("quiz-card").style.display = "block";
+        playerNameSpan.innerText = `👤 ${playerName}`;
+    }
+    function showStartScreenAfterFinish() {
+        if(timerInterval) clearInterval(timerInterval);
+        document.getElementById("quiz-card").style.display = "none";
+        document.getElementById("start-screen").style.display = "flex";
+        // reset input
+        document.getElementById("player-name-input").value = "";
+        playerName = "";
+        // stop musik (optional)
+        if(isMusicPlaying) stopBackgroundMusic();
+    }
+    // ========== MUSIK ==========
+    function initAudio() { if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+    function playCheerfulMelody() {
+        if(!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const notes = [523.25, 587.33, 659.25, 523.25, 659.25, 783.99];
+        let time = now;
+        notes.forEach((freq,i)=>{
+            let osc = audioCtx.createOscillator();
+            let gain = audioCtx.createGain();
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.frequency.value = freq;
+            gain.gain.value = 0.12;
+            osc.start(time + i*0.28);
+            gain.gain.exponentialRampToValueAtTime(0.0001, time + i*0.28 + 0.8);
+            osc.stop(time + i*0.28 + 0.8);
+        });
+    }
+    function startBackgroundMusic() {
+        if(!audioCtx) initAudio();
+        if(audioCtx.state === 'suspended') audioCtx.resume().then(()=> startLoop()).catch(e=>console.log);
+        else startLoop();
+    }
+    function startLoop() {
+        if(musicInterval) clearInterval(musicInterval);
+        isMusicPlaying = true;
+        playCheerfulMelody();
+        musicInterval = setInterval(()=>{ if(isMusicPlaying && audioCtx && audioCtx.state==='running') playCheerfulMelody(); }, 3800);
+        document.getElementById("bgmButton").innerHTML = "🎵 Musik Menyala 🎶";
+    }
+    function stopBackgroundMusic() {
+        if(musicInterval) clearInterval(musicInterval);
+        musicInterval = null;
+        isMusicPlaying = false;
+        document.getElementById("bgmButton").innerHTML = "🎵 Putar Musik Latar 🎶";
+    }
+    // Event listeners
+    document.getElementById("start-game-btn").addEventListener("click", ()=>{
+        let nameInput = document.getElementById("player-name-input").value.trim();
+        if(nameInput === "") { alert("Masukkan nama dulu ya!"); return; }
+        playerName = nameInput;
+        startGameAfterName();
+    });
+    document.getElementById("bgmButton").addEventListener("click", async ()=>{
+        if(!audioCtx) initAudio();
+        if(isMusicPlaying) stopBackgroundMusic();
+        else { await audioCtx.resume(); startBackgroundMusic(); }
+    });
+    // Pastikan start screen tampil awal, game tersembunyi
+    window.onload = () => {
+        document.getElementById("quiz-card").style.display = "none";
+        document.getElementById("start-screen").style.display = "flex";
+    };
+</script>
+</body>
+</html>
